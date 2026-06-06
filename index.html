@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EduTrack — Student Record Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <span class="brand-icon">📚</span>
+      <span class="brand-text">EduTrack</span>
+    </div>
+    <div class="nav-center">Student Record Management System</div>
+    <div class="nav-right">
+      <button class="btn-export" id="exportBtn">⬇ Export CSV</button>
+      <button class="btn-add" id="openAddModal">+ Add Student</button>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- STATS ROW -->
+    <div class="stats-row">
+      <div class="stat-card" style="--clr:#6366f1">
+        <div class="stat-icon">👥</div>
+        <div class="stat-info">
+          <div class="stat-num" id="statTotal">0</div>
+          <div class="stat-label">Total Students</div>
+        </div>
+      </div>
+      <div class="stat-card" style="--clr:#10b981">
+        <div class="stat-icon">🏆</div>
+        <div class="stat-info">
+          <div class="stat-num" id="statPassing">0</div>
+          <div class="stat-label">Passing (≥ C)</div>
+        </div>
+      </div>
+      <div class="stat-card" style="--clr:#f59e0b">
+        <div class="stat-icon">📊</div>
+        <div class="stat-info">
+          <div class="stat-num" id="statAvgGrade">—</div>
+          <div class="stat-label">Most Common Grade</div>
+        </div>
+      </div>
+      <div class="stat-card" style="--clr:#ef4444">
+        <div class="stat-icon">📚</div>
+        <div class="stat-info">
+          <div class="stat-num" id="statCourses">0</div>
+          <div class="stat-label">Courses</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTROLS ROW -->
+    <div class="controls-row">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" class="search-input" placeholder="Search by name, email, or course…"/>
+        <button class="clear-search" id="clearSearch">✕</button>
+      </div>
+      <div class="filter-wrap">
+        <select id="filterCourse" class="filter-select">
+          <option value="">All Courses</option>
+        </select>
+        <select id="filterGrade" class="filter-select">
+          <option value="">All Grades</option>
+          <option value="A">A</option>
+          <option value="B">B</option>
+          <option value="C">C</option>
+          <option value="D">D</option>
+          <option value="F">F</option>
+        </select>
+        <select id="sortBy" class="filter-select">
+          <option value="newest">Newest First</option>
+          <option value="oldest">Oldest First</option>
+          <option value="name">Name A–Z</option>
+          <option value="grade">Grade</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- RESULTS INFO -->
+    <div class="results-bar">
+      <span id="resultsInfo">Showing all students</span>
+      <button class="btn-clear-all" id="clearAllBtn">🗑 Clear All</button>
+    </div>
+
+    <!-- TABLE -->
+    <div class="table-wrap">
+      <table class="student-table" id="studentTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Student</th>
+            <th>Age</th>
+            <th>Course</th>
+            <th>Grade</th>
+            <th>Email</th>
+            <th>Enrolled</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+      <div class="empty-state" id="emptyState" style="display:none">
+        <div class="empty-icon">🎓</div>
+        <h3>No students found</h3>
+        <p>Add a new student or adjust your search filters.</p>
+        <button class="btn-add" onclick="document.getElementById('openAddModal').click()">+ Add First Student</button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ADD / EDIT MODAL -->
+  <div class="overlay" id="overlay">
+    <div class="modal" id="modal">
+      <div class="modal-header">
+        <h2 id="modalTitle">Add New Student</h2>
+        <button class="modal-close" id="closeModal">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Full Name *</label>
+            <input type="text" id="fName" placeholder="e.g. Sujal Mandal" maxlength="60"/>
+            <span class="err" id="errName"></span>
+          </div>
+          <div class="form-group">
+            <label>Age *</label>
+            <input type="number" id="fAge" placeholder="e.g. 20" min="5" max="100"/>
+            <span class="err" id="errAge"></span>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Course *</label>
+            <input type="text" id="fCourse" placeholder="e.g. Information Technology" maxlength="80" list="courseList"/>
+            <datalist id="courseList">
+              <option value="Information Technology">
+              <option value="Computer Science">
+              <option value="Business Administration">
+              <option value="Electrical Engineering">
+              <option value="Mechanical Engineering">
+              <option value="Data Science">
+              <option value="Web Development">
+              <option value="Cybersecurity">
+            </datalist>
+            <span class="err" id="errCourse"></span>
+          </div>
+          <div class="form-group">
+            <label>Grade *</label>
+            <select id="fGrade">
+              <option value="">Select grade</option>
+              <option value="A">A — Excellent (90–100%)</option>
+              <option value="B">B — Good (80–89%)</option>
+              <option value="C">C — Average (70–79%)</option>
+              <option value="D">D — Below Average (60–69%)</option>
+              <option value="F">F — Fail (Below 60%)</option>
+            </select>
+            <span class="err" id="errGrade"></span>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="fEmail" placeholder="e.g. sujal@email.com" maxlength="100"/>
+            <span class="err" id="errEmail"></span>
+          </div>
+          <div class="form-group">
+            <label>Phone</label>
+            <input type="text" id="fPhone" placeholder="e.g. +977 9800000000" maxlength="20"/>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Notes</label>
+          <textarea id="fNotes" placeholder="Any additional notes about the student…" rows="3" maxlength="300"></textarea>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-cancel" id="cancelModal">Cancel</button>
+        <button class="btn-save" id="saveBtn">Save Student</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DELETE CONFIRM MODAL -->
+  <div class="overlay" id="deleteOverlay">
+    <div class="modal modal-sm" id="deleteModal">
+      <div class="modal-header">
+        <h2>Delete Student?</h2>
+        <button class="modal-close" id="closeDeleteModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="delete-msg">Are you sure you want to delete <strong id="deleteStudentName"></strong>? This cannot be undone.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancel" id="cancelDelete">Cancel</button>
+        <button class="btn-danger" id="confirmDelete">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <footer class="footer">
+    Built by <strong>Sujal Mandal</strong> · EduTrack Student Record System ·
+    <a href="https://github.com/sujal0305" target="_blank">GitHub</a>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
